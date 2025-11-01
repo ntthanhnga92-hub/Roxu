@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hành Trình Toán Học Kỳ Diệu - Lớp 3</title>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <style>
+        :root {
+            --color-primary: #ff6b6b;
+            --color-secondary: #4ecdc4;
+            --color-success: #51cf66;
+            --color-warning: #ffd43b;
+            --color-info: #74c0fc;
+            --color-bg: #fff8e1;
+            --color-surface: #ffffff;
+            --color-text: #2d3436;
+            --color-text-light: #636e72;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.15);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        #game-container {
+            background: var(--color-bg);
+            border-radius: 24px;
+            box-shadow: var(--shadow-lg);
+            max-width: 900px;
+            width: 100%;
+            min-height: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            padding: 40px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Welcome Screen */
+        .welcome-content {
+            text-align: center;
+        }
+
+        .game-title {
+            font-size: 2.5em;
+            color: var(--color-primary);
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            animation: bounce 1s ease infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-10px); }
+        }
+
+        .character-selection {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .character {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 4px solid transparent;
+            font-size: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .character:hover {
+            transform: scale(1.1);
+        }
+
+        .character.selected {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 1.2em;
+            color: var(--color-text);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .input-group input {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 3px solid var(--color-secondary);
+            border-radius: 12px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-sm);
+            margin: 10px;
+        }
+
+        .btn-primary {
+            background: var(--color-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .btn-secondary {
+            background: var(--color-secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #3bb3a8;
+            transform: translateY(-2px);
+        }
+
+        /* Map Screen */
+        .map-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .map-zone {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+        }
+
+        .map-zone:hover:not(.locked) {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .map-zone.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .zone-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .zone-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--color-text);
+            margin-bottom: 10px;
+        }
+
+        .zone-stars {
+            font-size: 1.5em;
+            color: #ffd43b;
+        }
+
+        .zone-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--color-success);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Game Screen */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-sm);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .player-avatar {
+            font-size: 2em;
+        }
+
+        .score-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+        }
+
+        .question-container {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .question-number {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .difficulty-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .difficulty-easy { background: #d3f9d8; color: #2b8a3e; }
+        .difficulty-medium { background: #fff3bf; color: #e67700; }
+        .difficulty-hard { background: #ffe3e3; color: #c92a2a; }
+
+        .question-text {
+            font-size: 1.3em;
+            color: var(--color-text);
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-success), var(--color-warning), var(--color-primary));
+            transition: width 1s linear;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .answer-btn {
+            padding: 20px;
+            font-size: 1.1em;
+            background: white;
+            border: 3px solid #dee2e6;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .answer-btn:hover {
+            border-color: var(--color-secondary);
+            background: #f8f9fa;
+        }
+
+        .answer-btn.correct {
+            border-color: var(--color-success);
+            background: #d3f9d8;
+            animation: correct 0.5s ease;
+        }
+
+        .answer-btn.wrong {
+            border-color: var(--color-primary);
+            background: #ffe3e3;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correct {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .input-answer {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.2em;
+            border: 3px solid #dee2e6;
+            border-radius: 12px;
+            outline: none;
+            text-align: center;
+        }
+
+        .input-answer:focus {
+            border-color: var(--color-secondary);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            display: none;
+        }
+
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .feedback.correct {
+            background: #d3f9d8;
+            color: #2b8a3e;
+            border: 2px solid #51cf66;
+        }
+
+        .feedback.wrong {
+            background: #ffe3e3;
+            color: #c92a2a;
+            border: 2px solid #ff6b6b;
+        }
+
+        /* Results Screen */
+        .results-content {
+            text-align: center;
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: var(--color-primary);
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .stars-earned {
+            font-size: 4em;
+            margin: 20px 0;
+        }
+
+        .badges-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .badge {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .badge-icon {
+            font-size: 2em;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--color-primary);
+        }
+
+        .stat-label {
+            color: var(--color-text-light);
+            margin-top: 5px;
+        }
+
+        .leaderboard {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .leaderboard-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: var(--color-text);
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .leaderboard-entry:last-child {
+            border-bottom: none;
+        }
+
+        .leaderboard-rank {
+            font-weight: bold;
+            color: var(--color-primary);
+            font-size: 1.2em;
+            min-width: 40px;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--color-primary);
+            position: absolute;
+            animation: confetti-fall 3s linear;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes flowerFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .drag-drop-container {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .drop-zone {
+            width: 150px;
+            height: 150px;
+            border: 3px dashed #dee2e6;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            background: #f8f9fa;
+            transition: all 0.3s;
+        }
+
+        .drop-zone.drag-over {
+            border-color: var(--color-secondary);
+            background: #e3fafc;
+        }
+
+        .draggable {
+            width: 100px;
+            height: 100px;
+            cursor: move;
+            touch-action: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5em;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 2px solid #dee2e6;
+        }
+
+        @media (max-width: 768px) {
+            #game-container {
+                border-radius: 0;
+                min-height: 100vh;
+            }
+
+            .screen {
+                padding: 20px;
+            }
+
+            .game-title {
+                font-size: 1.8em;
+            }
+
+            .answers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .map-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--color-secondary), var(--color-primary));
+            transition: width 0.3s ease;
+        }
+
+        .hint-box {
+            background: #fff3bf;
+            border: 2px solid #ffd43b;
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            display: none;
+        }
+
+        .hint-box.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="screen active">
+            <div class="welcome-content">
+                <h1 class="game-title">🌟 Hành Trình Toán Học Kỳ Diệu 🌟</h1>
+                <p style="font-size: 1.2em; color: var(--color-text); margin-bottom: 20px;">
+                    Giữa Kì 1 - Lớp 3
+                </p>
+                
+                <div class="input-group">
+                    <label>Tên của bạn:</label>
+                    <input type="text" id="player-name" placeholder="Nhập tên của bạn..." maxlength="20">
+                </div>
+
+                <div class="input-group">
+                    <label>Chọn nhân vật của bạn:</label>
+                    <div class="character-selection">
+                        <div class="character" data-char="👦" onclick="selectCharacter(this)">👦</div>
+                        <div class="character" data-char="👧" onclick="selectCharacter(this)">👧</div>
+                        <div class="character" data-char="🧑" onclick="selectCharacter(this)">🧑</div>
+                        <div class="character" data-char="👨" onclick="selectCharacter(this)">👨</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="startGame()">🚀 Bắt Đầu Phiêu Lưu!</button>
+            </div>
+        </div>
+
+        <!-- Map Screen -->
+        <div id="map-screen" class="screen">
+            <h2 style="text-align: center; color: var(--color-primary); margin-bottom: 20px;">
+                🗺️ Bản Đồ Phiêu Lưu
+            </h2>
+            
+            <div class="game-header">
+                <div class="player-info">
+                    <span class="player-avatar" id="map-avatar">👦</span>
+                    <span id="map-player-name" style="font-weight: bold;">Học sinh</span>
+                </div>
+                <div class="score-info">
+                    <div class="score-item">
+                        <span>⭐</span>
+                        <span id="total-stars">0</span>
+                    </div>
+                    <div class="score-item">
+                        <span>🏆</span>
+                        <span id="total-score">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="map-container" id="map-zones"></div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen">
+            <div class="game-header">
+                <div class="player-info">
+                    <span class="player-avatar" id="game-avatar">👦</span>
+                    <div>
+                        <div id="current-zone-name" style="font-weight: bold;"></div>
+                        <div style="font-size: 0.9em; color: var(--color-text-light);">
+                            Câu <span id="question-progress">1/5</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="score-info">
+                    <div class="score-item">
+                        <span>🎯</span>
+                        <span id="current-score">0</span>
+                    </div>
+                    <div class="score-item">
+                        <span>⏱️</span>
+                        <span id="timer-display">60s</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="question-container">
+                <div class="question-header">
+                    <span class="question-number" id="question-number">Câu 1</span>
+                    <span class="difficulty-badge" id="difficulty-badge">Dễ</span>
+                </div>
+
+                <div class="timer-bar">
+                    <div class="timer-fill" id="timer-fill"></div>
+                </div>
+
+                <div class="question-text" id="question-text"></div>
+
+                <div class="hint-box" id="hint-box"></div>
+
+                <div id="answer-area"></div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-secondary" onclick="useHint()" id="hint-btn">💡 Gợi ý (-20đ)</button>
+                    <button class="btn btn-secondary" onclick="skipQuestion()">⏭️ Bỏ qua</button>
+                </div>
+
+                <div class="feedback" id="feedback"></div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="screen">
+            <div class="results-content">
+                <h2 style="color: var(--color-primary); font-size: 2em;">🎉 Hoàn Thành!</h2>
+                
+                <div class="final-score">
+                    <span id="final-score">0</span> điểm
+                </div>
+
+                <div class="stars-earned" id="stars-display"></div>
+
+                <div class="badges-container" id="badges-earned"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="correct-count">0</div>
+                        <div class="stat-label">Câu đúng</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="wrong-count">0</div>
+                        <div class="stat-label">Câu sai</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="time-taken">0</div>
+                        <div class="stat-label">Phút</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="accuracy-rate">0%</div>
+                        <div class="stat-label">Độ chính xác</div>
+                    </div>
+                </div>
+
+                <div class="leaderboard" id="leaderboard">
+                    <div class="leaderboard-title">🏆 Bảng Xếp Hạng</div>
+                    <div id="leaderboard-list"></div>
+                </div>
+
+                <div>
+                    <button class="btn btn-primary" onclick="restartGame()">🔄 Chơi Lại</button>
+                    <button class="btn btn-secondary" onclick="backToMap()">🗺️ Quay Về Bản Đồ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            playerName: '',
+            playerChar: '👦',
+            currentZone: 0,
+            currentQuestion: 0,
+            score: 0,
+            totalScore: 0,
+            totalStars: 0,
+            correctAnswers: 0,
+            wrongAnswers: 0,
+            startTime: null,
+            zoneScores: [],
+            zoneStars: [],
+            usedHint: false,
+            timer: null,
+            timeLeft: 60,
+            comboStreak: 0
+        };
+
+        // Game Zones
+        const zones = [
+            {
+                id: 0,
+                name: '🏰 Lâu Đài Cộng Trừ',
+                icon: '🏰',
+                questions: [0, 1, 5, 6, 8]
+            },
+            {
+                id: 1,
+                name: '🌟 Rừng Nhân Chia',
+                icon: '🌟',
+                questions: [2, 4, 7, 10, 13]
+            },
+            {
+                id: 2,
+                name: '🎪 Công Viên Hình Học',
+                icon: '🎪',
+                questions: [3, 9, 11, 12, 14]
+            }
+        ];
+
+        // Questions Database - PHÂN LOẠI CHÍNH XÁC VÀ ĐÁP ÁN ĐÃ ĐẢO
+        const questions = [
+            // ===== LÂU ĐÀI CỘNG TRỪ =====
+            // Câu dễ 1
+            {
+                id: 0,
+                difficulty: 'easy',
+                type: 'multiple',
+                question: 'Tính: \\(58 + 37 = ?\\)',
+                answers: ['87', '95', '85', '97'],
+                correct: 1,
+                explanation: 'Ta có: \\(58 + 37 = 95\\)',
+                hint: 'Cộng từng cột: \\(8 + 7 = 15\\) (viết 5 nhớ 1), \\(5 + 3 + 1 = 9\\)'
+            },
+            // Câu trung bình 1
+            {
+                id: 1,
+                difficulty: 'medium',
+                type: 'multiple',
+                question: 'Tính: \\(346 + 278 = ?\\)',
+                answers: ['614', '624', '634', '644'],
+                correct: 1,
+                explanation: 'Ta có: \\(346 + 278 = 624\\)',
+                hint: 'Cộng từng cột từ phải sang trái và nhớ nhớ khi tổng \\(\\geq 10\\)'
+            },
+            // Câu trung bình 2
+            {
+                id: 5,
+                difficulty: 'medium',
+                type: 'multiple',
+                question: 'Tính: \\(527 - 349 = ?\\)',
+                answers: ['168', '188', '178', '158'],
+                correct: 2,
+                explanation: 'Ta có: \\(527 - 349 = 178\\)',
+                hint: 'Thực hiện phép trừ có nhớ từ phải sang trái'
+            },
+            // Câu khó 1
+            {
+                id: 6,
+                difficulty: 'hard',
+                type: 'multiple',
+                question: 'Một cửa hàng có 856 quyển vở. Buổi sáng bán được 347 quyển, buổi chiều bán được 289 quyển. Hỏi cửa hàng còn lại bao nhiêu quyển vở?',
+                answers: ['230', '210', '240', '220'],
+                correct: 3,
+                explanation: 'Tổng số vở bán được: \\(347 + 289 = 636\\). Số vở còn lại: \\(856 - 636 = 220\\) quyển',
+                hint: 'Bước 1: Tính tổng số vở đã bán. Bước 2: Lấy số vở ban đầu trừ đi tổng đã bán'
+            },
+            // Câu trung bình 3
+            {
+                id: 8,
+                difficulty: 'medium',
+                type: 'multiple',
+                question: 'Bình có 428 viên bi, Bình cho bạn 153 viên. Hỏi Bình còn lại bao nhiêu viên bi?',
+                answers: ['285', '265', '275', '295'],
+                correct: 2,
+                explanation: 'Số bi còn lại: \\(428 - 153 = 275\\) viên bi',
+                hint: 'Đây là bài toán trừ. Khi cho đi thì số bi còn lại sẽ giảm'
+            },
+
+            // ===== RỪNG NHÂN CHIA =====
+            // Câu dễ 2
+            {
+                id: 2,
+                difficulty: 'easy',
+                type: 'multiple',
+                question: 'Kết quả của phép tính \\(7 \\times 8\\) là:',
+                answers: ['48', '56', '54', '64'],
+                correct: 1,
+                explanation: 'Ta có: \\(7 \\times 8 = 56\\)',
+                hint: 'Nhớ bảng nhân 7 hoặc bảng nhân 8: \\(7 \\times 8 = 8 \\times 7\\)'
+            },
+            // Câu dễ 3
+            {
+                id: 4,
+                difficulty: 'easy',
+                type: 'input',
+                question: 'Tính: \\(36 \\div 9 = ?\\)',
+                answer: '4',
+                explanation: 'Ta có: \\(36 \\div 9 = 4\\) vì \\(9 \\times 4 = 36\\)',
+                hint: 'Nghĩ xem 9 nhân với số nào bằng 36?'
+            },
+            // Câu trung bình 4
+            {
+                id: 7,
+                difficulty: 'medium',
+                type: 'input',
+                question: 'Điền số thích hợp: \\(? \\times 6 = 54\\)',
+                answer: '9',
+                explanation: 'Ta có: \\(9 \\times 6 = 54\\)',
+                hint: 'Chia 54 cho 6 để tìm số cần điền: \\(54 \\div 6 = ?\\)'
+            },
+            // Câu trung bình 5
+            {
+                id: 10,
+                difficulty: 'medium',
+                type: 'multiple',
+                question: 'Tính: \\(9 \\times 7 = ?\\)',
+                answers: ['56', '72', '63', '54'],
+                correct: 2,
+                explanation: 'Ta có: \\(9 \\times 7 = 63\\)',
+                hint: 'Sử dụng bảng nhân 9 hoặc bảng nhân 7'
+            },
+            // Câu khó 2
+            {
+                id: 13,
+                difficulty: 'hard',
+                type: 'input',
+                question: 'Tính nhanh: \\(8 \\times 6 + 8 \\times 4 = 8 \\times ?\\)',
+                answer: '10',
+                explanation: 'Áp dụng tính chất phân phối: \\(8 \\times 6 + 8 \\times 4 = 8 \\times (6 + 4) = 8 \\times 10 = 80\\)',
+                hint: 'Sử dụng tính chất phân phối: \\(a \\times b + a \\times c = a \\times (b + c)\\)'
+            },
+
+            // ===== CÔNG VIÊN HÌNH HỌC =====
+            // Câu dễ 4
+            {
+                id: 3,
+                difficulty: 'easy',
+                type: 'multiple',
+                question: 'Hình vuông có bao nhiêu cạnh bằng nhau?',
+                answers: ['2 cạnh', '3 cạnh', '5 cạnh', '4 cạnh'],
+                correct: 3,
+                explanation: 'Hình vuông có 4 cạnh bằng nhau và 4 góc vuông',
+                hint: 'Hình vuông là hình tứ giác đặc biệt có tất cả các cạnh bằng nhau'
+            },
+            // Câu trung bình 6
+            {
+                id: 9,
+                difficulty: 'medium',
+                type: 'multiple',
+                question: 'Trong hình tròn, đoạn thẳng nối tâm với một điểm bất kì trên đường tròn gọi là:',
+                answers: ['Đường kính', 'Dây cung', 'Bán kính', 'Cung tròn'],
+                correct: 2,
+                explanation: 'Bán kính là đoạn thẳng nối tâm \\(O\\) với một điểm bất kì trên đường tròn',
+                hint: 'Đoạn thẳng từ tâm đến viền của hình tròn có tên gọi đặc biệt'
+            },
+            // Câu trung bình 7
+            {
+                id: 11,
+                difficulty: 'medium',
+                type: 'multiple',
+                question: 'Một hình vuông có cạnh 7cm. Chu vi hình vuông đó là:',
+                answers: ['21cm', '14cm', '35cm', '28cm'],
+                correct: 3,
+                explanation: 'Chu vi hình vuông \\(= \\text{cạnh} \\times 4 = 7 \\times 4 = 28\\) cm',
+                hint: 'Chu vi = tổng độ dài tất cả các cạnh. Hình vuông có 4 cạnh bằng nhau'
+            },
+            // Câu khó 3
+            {
+                id: 12,
+                difficulty: 'hard',
+                type: 'input',
+                question: 'Cho đoạn thẳng \\(AB\\) dài 18cm. Điểm \\(M\\) nằm giữa \\(A\\) và \\(B\\) sao cho \\(AM = 7\\)cm. Tính độ dài đoạn thẳng \\(MB\\) (chỉ ghi số, đơn vị cm).',
+                answer: '11',
+                explanation: 'Vì \\(M\\) nằm giữa \\(A\\) và \\(B\\) nên: \\(AB = AM + MB\\). Do đó: \\(MB = AB - AM = 18 - 7 = 11\\) cm',
+                hint: 'Điểm \\(M\\) nằm giữa nên \\(AB = AM + MB\\), suy ra \\(MB = AB - AM\\)'
+            },
+            // Câu khó 4
+            {
+                id: 14,
+                difficulty: 'hard',
+                type: 'multiple',
+                question: 'Một hình vuông có chu vi 36cm. Tính độ dài một cạnh của hình vuông đó.',
+                answers: ['8cm', '7cm', '10cm', '9cm'],
+                correct: 3,
+                explanation: 'Chu vi \\(= \\text{cạnh} \\times 4\\), nên cạnh \\(= \\text{chu vi} \\div 4 = 36 \\div 4 = 9\\) cm',
+                hint: 'Chu vi hình vuông \\(= \\text{cạnh} \\times 4\\), vậy cạnh \\(= \\text{chu vi} \\div 4\\)'
+            }
+        ];
+
+        // Character Selection
+        let selectedChar = null;
+        function selectCharacter(element) {
+            document.querySelectorAll('.character').forEach(c => c.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedChar = element.dataset.char;
+        }
+
+        // Start Game
+        function startGame() {
+            const name = document.getElementById('player-name').value.trim();
+            if (!name) {
+                alert('Vui lòng nhập tên của bạn!');
+                return;
+            }
+            if (!selectedChar) {
+                alert('Vui lòng chọn nhân vật!');
+                return;
+            }
+
+            gameState.playerName = name;
+            gameState.playerChar = selectedChar;
+            gameState.startTime = Date.now();
+            
+            // Initialize zone scores
+            gameState.zoneScores = [0, 0, 0];
+            gameState.zoneStars = [0, 0, 0];
+            
+            showScreen('map-screen');
+            updateMapInfo();
+            renderMap();
+        }
+
+        // Update Map Info
+        function updateMapInfo() {
+            document.getElementById('map-avatar').textContent = gameState.playerChar;
+            document.getElementById('map-player-name').textContent = gameState.playerName;
+            document.getElementById('total-stars').textContent = gameState.totalStars;
+            document.getElementById('total-score').textContent = gameState.totalScore;
+        }
+
+        // Render Map
+        function renderMap() {
+            const container = document.getElementById('map-zones');
+            container.innerHTML = '';
+
+            zones.forEach((zone, index) => {
+                const isLocked = index > 0 && gameState.zoneStars[index - 1] === 0;
+                const stars = gameState.zoneStars[index] || 0;
+                
+                const zoneDiv = document.createElement('div');
+                zoneDiv.className = `map-zone ${isLocked ? 'locked' : ''}`;
+                zoneDiv.onclick = () => !isLocked && startZone(index);
+                
+                zoneDiv.innerHTML = `
+                    <div class="zone-icon">${zone.icon}</div>
+                    <div class="zone-title">${zone.name}</div>
+                    <div class="zone-stars">${'⭐'.repeat(stars)}</div>
+                    ${!isLocked && stars > 0 ? `<div class="zone-status">✓</div>` : ''}
+                    ${isLocked ? '<div style="margin-top: 10px; color: #868e96;">🔒 Khóa</div>' : ''}
+                `;
+                
+                container.appendChild(zoneDiv);
+            });
+        }
+
+        // Start Zone
+        function startZone(zoneIndex) {
+            gameState.currentZone = zoneIndex;
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            gameState.correctAnswers = 0;
+            gameState.wrongAnswers = 0;
+            gameState.comboStreak = 0;
+            
+            showScreen('game-screen');
+            updateGameHeader();
+            loadQuestion();
+        }
+
+        // Update Game Header
+        function updateGameHeader() {
+            const zone = zones[gameState.currentZone];
+            document.getElementById('game-avatar').textContent = gameState.playerChar;
+            document.getElementById('current-zone-name').textContent = zone.name;
+            document.getElementById('current-score').textContent = gameState.score;
+        }
+
+        // Load Question
+        function loadQuestion() {
+            const zone = zones[gameState.currentZone];
+            const questionId = zone.questions[gameState.currentQuestion];
+            const question = questions[questionId];
+            
+            gameState.usedHint = false;
+            gameState.timeLeft = 60;
+            
+            // Update UI
+            document.getElementById('question-progress').textContent = 
+                `${gameState.currentQuestion + 1}/${zone.questions.length}`;
+            document.getElementById('question-number').textContent = 
+                `Câu ${gameState.currentQuestion + 1}`;
+            
+            const difficultyBadge = document.getElementById('difficulty-badge');
+            difficultyBadge.className = `difficulty-badge difficulty-${question.difficulty}`;
+            difficultyBadge.textContent = 
+                question.difficulty === 'easy' ? 'Dễ' : 
+                question.difficulty === 'medium' ? 'Trung bình' : 'Khó';
+            
+            document.getElementById('question-text').innerHTML = question.question;
+            document.getElementById('feedback').classList.remove('show');
+            document.getElementById('hint-box').classList.remove('show');
+            
+            // Render answer area
+            renderAnswerArea(question);
+            
+            // Start timer
+            startTimer();
+            
+            // Render MathJax
+            setTimeout(() => {
+                if (window.MathJax && window.MathJax.typesetPromise) {
+                    MathJax.typesetPromise().catch((err) => console.log('MathJax error:', err));
+                }
+            }, 100);
+        }
+
+        // Render Answer Area
+        function renderAnswerArea(question) {
+            const answerArea = document.getElementById('answer-area');
+            answerArea.innerHTML = '';
+            
+            if (question.type === 'multiple') {
+                const grid = document.createElement('div');
+                grid.className = 'answers-grid';
+                
+                question.answers.forEach((answer, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'answer-btn';
+                    btn.innerHTML = answer;
+                    btn.onclick = () => checkAnswer(index);
+                    grid.appendChild(btn);
+                });
+                
+                answerArea.appendChild(grid);
+            } else if (question.type === 'input') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'input-answer';
+                input.placeholder = 'Nhập đáp án...';
+                input.id = 'answer-input';
+                
+                const btnContainer = document.createElement('div');
+                btnContainer.style.marginTop = '15px';
+                
+                const submitBtn = document.createElement('button');
+                submitBtn.className = 'btn btn-primary';
+                submitBtn.textContent = '✓ Kiểm tra';
+                submitBtn.onclick = () => checkInputAnswer();
+                
+                answerArea.appendChild(input);
+                btnContainer.appendChild(submitBtn);
+                answerArea.appendChild(btnContainer);
+                
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') checkInputAnswer();
+                });
+            }
+        }
+
+        // Timer
+        function startTimer() {
+            clearInterval(gameState.timer);
+            const timerFill = document.getElementById('timer-fill');
+            timerFill.style.width = '100%';
+            
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                document.getElementById('timer-display').textContent = gameState.timeLeft + 's';
+                timerFill.style.width = (gameState.timeLeft / 60 * 100) + '%';
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    showFeedback(false, 'Hết giờ! ⏰');
+                    setTimeout(nextQuestion, 2000);
+                }
+            }, 1000);
+        }
+
+        // Check Answer (Multiple Choice)
+        function checkAnswer(selectedIndex) {
+            clearInterval(gameState.timer);
+            
+            const zone = zones[gameState.currentZone];
+            const questionId = zone.questions[gameState.currentQuestion];
+            const question = questions[questionId];
+            
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+            
+            const isCorrect = selectedIndex === question.correct;
+            
+            if (isCorrect) {
+                buttons[selectedIndex].classList.add('correct');
+                gameState.correctAnswers++;
+                gameState.comboStreak++;
+                
+                let points = getBasePoints(question.difficulty);
+                const timeBonus = Math.floor(gameState.timeLeft / 2);
+                const comboBonus = gameState.comboStreak > 1 ? Math.floor(points * 0.5) : 0;
+                
+                points += timeBonus + comboBonus;
+                
+                if (gameState.usedHint) points -= 20;
+                
+                gameState.score += points;
+                updateGameHeader();
+                
+                createConfetti();
+                showFeedback(true, `🎉 Xuất sắc! +${points} điểm!<br><small>${question.explanation}</small>`);
+            } else {
+                buttons[selectedIndex].classList.add('wrong');
+                buttons[question.correct].classList.add('correct');
+                gameState.wrongAnswers++;
+                gameState.comboStreak = 0;
+                
+                showFeedback(false, `😢 Chưa chính xác!<br><small>${question.explanation}</small>`);
+            }
+            
+            setTimeout(nextQuestion, 3000);
+        }
+
+        // Check Input Answer
+        function checkInputAnswer() {
+            const input = document.getElementById('answer-input');
+            const userAnswer = input.value.trim();
+            
+            if (!userAnswer) {
+                alert('Vui lòng nhập đáp án!');
+                return;
+            }
+            
+            clearInterval(gameState.timer);
+            input.disabled = true;
+            
+            const zone = zones[gameState.currentZone];
+            const questionId = zone.questions[gameState.currentQuestion];
+            const question = questions[questionId];
+            
+            const isCorrect = userAnswer === question.answer;
+            
+            if (isCorrect) {
+                input.style.borderColor = 'var(--color-success)';
+                input.style.background = '#d3f9d8';
+                gameState.correctAnswers++;
+                gameState.comboStreak++;
+                
+                let points = getBasePoints(question.difficulty);
+                const timeBonus = Math.floor(gameState.timeLeft / 2);
+                const comboBonus = gameState.comboStreak > 1 ? Math.floor(points * 0.5) : 0;
+                
+                points += timeBonus + comboBonus;
+                
+                if (gameState.usedHint) points -= 20;
+                
+                gameState.score += points;
+                updateGameHeader();
+                
+                createConfetti();
+                showFeedback(true, `🎉 Chính xác! +${points} điểm!<br><small>${question.explanation}</small>`);
+            } else {
+                input.style.borderColor = 'var(--color-primary)';
+                input.style.background = '#ffe3e3';
+                gameState.wrongAnswers++;
+                gameState.comboStreak = 0;
+                
+                showFeedback(false, `😢 Đáp án đúng là: ${question.answer}<br><small>${question.explanation}</small>`);
+            }
+            
+            setTimeout(nextQuestion, 3000);
+        }
+
+        // Get Base Points
+        function getBasePoints(difficulty) {
+            return difficulty === 'easy' ? 100 : difficulty === 'medium' ? 150 : 200;
+        }
+
+        // Show Feedback
+        function showFeedback(isCorrect, message) {
+            const feedback = document.getElementById('feedback');
+            feedback.className = `feedback ${isCorrect ? 'correct' : 'wrong'} show`;
+            feedback.innerHTML = message;
+            
+            // Play clapping sound when correct
+            if (isCorrect) {
+                playClappingSound();
+            }
+        }
+
+        // Play Happy Victory Sound
+        function playClappingSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // Create happy melody
+            playNote(audioContext, 523.25, 0, 0.15);      // C5
+            playNote(audioContext, 659.25, 0.15, 0.15);   // E5
+            playNote(audioContext, 783.99, 0.3, 0.15);    // G5
+            playNote(audioContext, 1046.50, 0.45, 0.3);   // C6
+            
+            // Create flower confetti
+            createFlowerConfetti();
+        }
+
+        function playNote(audioContext, frequency, startTime, duration) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime + startTime);
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime + startTime);
+            gainNode.gain.linearRampToValueAtTime(0.3, audioContext.currentTime + startTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + startTime + duration);
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.start(audioContext.currentTime + startTime);
+            oscillator.stop(audioContext.currentTime + startTime + duration);
+        }
+
+        // Create Flower Confetti
+        function createFlowerConfetti() {
+            const flowers = ['🌸', '🌺', '🌻', '🌼', '🌷', '🌹', '💐', '🏵️'];
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    const flower = document.createElement('div');
+                    flower.textContent = flowers[Math.floor(Math.random() * flowers.length)];
+                    flower.style.position = 'fixed';
+                    flower.style.left = Math.random() * 100 + '%';
+                    flower.style.top = '-50px';
+                    flower.style.fontSize = (Math.random() * 20 + 25) + 'px';
+                    flower.style.zIndex = '9999';
+                    flower.style.pointerEvents = 'none';
+                    flower.style.animation = `flowerFall ${2 + Math.random() * 2}s linear forwards`;
+                    
+                    document.body.appendChild(flower);
+                    
+                    setTimeout(() => flower.remove(), 4000);
+                }, i * 80);
+            }
+        }
+
+        // Use Hint
+        function useHint() {
+            if (gameState.usedHint) return;
+            
+            const zone = zones[gameState.currentZone];
+            const questionId = zone.questions[gameState.currentQuestion];
+            const question = questions[questionId];
+            
+            gameState.usedHint = true;
+            document.getElementById('hint-btn').disabled = true;
+            document.getElementById('hint-btn').style.opacity = '0.5';
+            
+            const hintBox = document.getElementById('hint-box');
+            hintBox.innerHTML = `💡 <strong>Gợi ý:</strong> ${question.hint}`;
+            hintBox.classList.add('show');
+        }
+
+        // Skip Question
+        function skipQuestion() {
+            clearInterval(gameState.timer);
+            gameState.wrongAnswers++;
+            gameState.comboStreak = 0;
+            
+            const zone = zones[gameState.currentZone];
+            const questionId = zone.questions[gameState.currentQuestion];
+            const question = questions[questionId];
+            
+            showFeedback(false, `Bạn đã bỏ qua câu này.<br><small>Đáp án: ${question.type === 'multiple' ? question.answers[question.correct] : question.answer}</small>`);
+            
+            setTimeout(nextQuestion, 2000);
+        }
+
+        // Next Question
+        function nextQuestion() {
+            const zone = zones[gameState.currentZone];
+            gameState.currentQuestion++;
+            
+            if (gameState.currentQuestion >= zone.questions.length) {
+                finishZone();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        // Finish Zone
+        function finishZone() {
+            clearInterval(gameState.timer);
+            
+            const zone = zones[gameState.currentZone];
+            const totalQuestions = zone.questions.length;
+            const percentage = (gameState.correctAnswers / totalQuestions) * 100;
+            
+            let stars = 0;
+            if (percentage >= 80) stars = 3;
+            else if (percentage >= 60) stars = 2;
+            else if (percentage >= 40) stars = 1;
+            
+            gameState.zoneScores[gameState.currentZone] = gameState.score;
+            gameState.zoneStars[gameState.currentZone] = stars;
+            gameState.totalScore += gameState.score;
+            gameState.totalStars += stars;
+            
+            // Check if all zones completed
+            const allZonesCompleted = gameState.zoneStars.every(s => s > 0);
+            
+            if (allZonesCompleted) {
+                showResults();
+            } else {
+                showScreen('map-screen');
+                updateMapInfo();
+                renderMap();
+                
+                // Show completion message
+                setTimeout(() => {
+                    alert(`🎉 Hoàn thành ${zone.name}!\n⭐ ${stars} sao\n🏆 ${gameState.score} điểm`);
+                }, 300);
+            }
+        }
+
+        // Show Results
+        function showResults() {
+            const totalQuestions = gameState.correctAnswers + gameState.wrongAnswers;
+            const accuracy = totalQuestions > 0 ? Math.round((gameState.correctAnswers / totalQuestions) * 100) : 0;
+            const timeTaken = Math.round((Date.now() - gameState.startTime) / 60000);
+            
+            document.getElementById('final-score').textContent = gameState.totalScore;
+            document.getElementById('stars-display').textContent = '⭐'.repeat(gameState.totalStars);
+            document.getElementById('correct-count').textContent = gameState.correctAnswers;
+            document.getElementById('wrong-count').textContent = gameState.wrongAnswers;
+            document.getElementById('time-taken').textContent = timeTaken;
+            document.getElementById('accuracy-rate').textContent = accuracy + '%';
+            
+            // Badges
+            const badges = [];
+            if (gameState.zoneStars[0] === 3) badges.push({ icon: '🏅', text: 'Cao thủ Cộng Trừ' });
+            if (gameState.zoneStars[1] === 3) badges.push({ icon: '🏅', text: 'Bậc thầy Nhân Chia' });
+            if (gameState.zoneStars[2] === 3) badges.push({ icon: '🏅', text: 'Kiến trúc sư Hình học' });
+            if (gameState.totalStars === 9) badges.push({ icon: '🏅', text: 'Toán học siêu hạng' });
+            if (timeTaken <= 15) badges.push({ icon: '⚡', text: 'Tốc độ ánh sáng' });
+            if (accuracy === 100) badges.push({ icon: '💯', text: 'Hoàn hảo' });
+            
+            const badgesContainer = document.getElementById('badges-earned');
+            badgesContainer.innerHTML = '';
+            badges.forEach(badge => {
+                const div = document.createElement('div');
+                div.className = 'badge';
+                div.innerHTML = `<span class="badge-icon">${badge.icon}</span><span>${badge.text}</span>`;
+                badgesContainer.appendChild(div);
+            });
+            
+            // Update leaderboard
+            updateLeaderboard();
+            
+            showScreen('results-screen');
+            createConfetti(20);
+        }
+
+        // Update Leaderboard
+        function updateLeaderboard() {
+            let leaderboard = JSON.parse(localStorage.getItem('mathGameLeaderboard') || '[]');
+            
+            leaderboard.push({
+                name: gameState.playerName,
+                score: gameState.totalScore,
+                stars: gameState.totalStars,
+                accuracy: Math.round((gameState.correctAnswers / (gameState.correctAnswers + gameState.wrongAnswers)) * 100),
+                time: Math.round((Date.now() - gameState.startTime) / 60000),
+                date: new Date().toLocaleDateString('vi-VN')
+            });
+            
+            leaderboard.sort((a, b) => b.score - a.score);
+            leaderboard = leaderboard.slice(0, 10);
+            
+            localStorage.setItem('mathGameLeaderboard', JSON.stringify(leaderboard));
+            
+            const listContainer = document.getElementById('leaderboard-list');
+            listContainer.innerHTML = '';
+            
+            leaderboard.forEach((entry, index) => {
+                const div = document.createElement('div');
+                div.className = 'leaderboard-entry';
+                div.innerHTML = `
+                    <span class="leaderboard-rank">#${index + 1}</span>
+                    <span style="flex: 1; font-weight: bold;">${entry.name}</span>
+                    <span>${'⭐'.repeat(entry.stars)}</span>
+                    <span style="font-weight: bold; color: var(--color-primary);">${entry.score}đ</span>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        // Create Confetti
+        function createConfetti(count = 50) {
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = ['#ff6b6b', '#4ecdc4', '#51cf66', '#ffd43b', '#74c0fc'][Math.floor(Math.random() * 5)];
+                    confetti.style.animationDelay = Math.random() * 0.5 + 's';
+                    document.getElementById('game-container').appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        // Show Screen
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Restart Game
+        function restartGame() {
+            gameState.currentZone = 0;
+            gameState.currentQuestion = 0;
+            gameState.score = 0;
+            gameState.totalScore = 0;
+            gameState.totalStars = 0;
+            gameState.correctAnswers = 0;
+            gameState.wrongAnswers = 0;
+            gameState.zoneScores = [0, 0, 0];
+            gameState.zoneStars = [0, 0, 0];
+            gameState.startTime = Date.now();
+            
+            showScreen('map-screen');
+            updateMapInfo();
+            renderMap();
+        }
+
+        // Back to Map
+        function backToMap() {
+            showScreen('map-screen');
+            updateMapInfo();
+            renderMap();
+        }
+
+        // Initialize first character selection
+        document.addEventListener('DOMContentLoaded', () => {
+            selectCharacter(document.querySelector('.character'));
+        });
+    </script>
+</body>
+</html>
